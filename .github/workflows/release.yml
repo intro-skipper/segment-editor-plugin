@@ -3,9 +3,6 @@ name: "Release Plugin"
 on:
   schedule:
     - cron: "17 4 * * *"
-  repository_dispatch:
-    types:
-      - segment-editor-master-updated
   workflow_dispatch:
     inputs:
       prerelease:
@@ -129,6 +126,7 @@ jobs:
         working-directory: ./segment-editor
         run: |
           pnpm install --frozen-lockfile
+          pnpm test
           pnpm build:plugin
 
       - name: Sync plugin assets
