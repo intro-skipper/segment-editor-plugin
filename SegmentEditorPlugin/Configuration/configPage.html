@@ -21,10 +21,24 @@
                 // Jellyfin builds this page again when the user comes back, but the
                 // browser runs the app's module only once per address. Put back the
                 // element the app has rendered into, or the editor stays blank.
-                const appRoots = (window.segmentEditorRoots ??= {});
-                const entry = root.querySelector('script[type="module"]').src;
+                // Reload instead when that element is of no use: after an update,
+                // after a new sign-in, whose token the app does not have, or when
+                // the user left before the app had rendered.
                 const appRoot = root.querySelector('#segment-editor-root');
-                appRoot.replaceWith((appRoots[entry] ??= appRoot));
+                const entry = root.querySelector('script[type="module"]').src;
+                const token = ApiClient.accessToken();
+                const last = window.segmentEditor;
+                if (!last) {
+                    window.segmentEditor = { appRoot, entry, token };
+                } else if (
+                    last.entry === entry &&
+                    last.token === token &&
+                    last.appRoot.hasChildNodes()
+                ) {
+                    appRoot.replaceWith(last.appRoot);
+                } else {
+                    location.reload();
+                }
 
                 root.addEventListener('viewshow', () => {
                     document.body.classList.add(className);
