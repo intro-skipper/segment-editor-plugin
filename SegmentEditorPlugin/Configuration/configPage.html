@@ -18,6 +18,14 @@
                 const root = document.getElementById('SegmentEditor');
                 const className = 'segment-editor-hide-jf-header';
 
+                // Jellyfin builds this page again when the user comes back, but the
+                // browser runs the app's module only once per address. Put back the
+                // element the app has rendered into, or the editor stays blank.
+                const appRoots = (window.segmentEditorRoots ??= {});
+                const entry = root.querySelector('script[type="module"]').src;
+                const appRoot = root.querySelector('#segment-editor-root');
+                appRoot.replaceWith((appRoots[entry] ??= appRoot));
+
                 root.addEventListener('viewshow', () => {
                     document.body.classList.add(className);
                 });
