@@ -137,6 +137,10 @@ jobs:
           cp ./segment-editor/dist-plugin/favicon.png ./SegmentEditorPlugin/dist/favicon.png
           cp -R ./segment-editor/dist-plugin/assets/. ./SegmentEditorPlugin/dist/assets/
 
+      - name: Test config page generation
+        if: steps.detect.outputs.should_release == 'true'
+        run: python3 -m unittest discover --start-directory .github/tests
+
       - name: Update configPage.html with build output links
         if: steps.detect.outputs.should_release == 'true'
         shell: python3 {0}
@@ -149,7 +153,7 @@ jobs:
           config_html = config_path.read_text()
 
           mount_match = re.search(
-              r'<body\b[^>]*>.*?<div\b(?=[^>]*\bid=["\']([^"\']+)["\'])[^>]*>\s*</div>',
+              r'<body\b[^>]*>.*?<div\b(?=[^>]*\bid=["\']([^"\']+)["\'])[^>]*>',
               dist_html,
               re.IGNORECASE | re.DOTALL,
           )
