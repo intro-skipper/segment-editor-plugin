@@ -67,6 +67,25 @@ class ConfigPageGenerationTests(unittest.TestCase):
             "<div aria-hidden='true'>Loading placeholder</div></div>"
         )
 
+    def test_mount_inside_id_bearing_wrapper(self):
+        self.assert_generated(
+            '<div id="layout"><div id="segment-editor-root"></div></div>'
+        )
+
+    def test_populated_mount_after_id_bearing_sibling(self):
+        self.assert_generated(
+            '<div id="header">Header</div>'
+            '<div id="segment-editor-root"><span>Loading placeholder</span></div>'
+        )
+
+    def test_unrelated_div_is_not_a_mount(self):
+        for workflow in ("build", "release"):
+            with self.subTest(workflow=workflow):
+                result, html = self.generate(workflow, '<div id="layout"></div>')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Could not find the frontend mount element", result.stderr)
+                self.assertEqual(html, (REPO / CONFIG_PAGE).read_text())
+
     def test_missing_mount_is_rejected(self):
         for workflow in ("build", "release"):
             with self.subTest(workflow=workflow):

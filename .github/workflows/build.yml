@@ -73,7 +73,7 @@ jobs:
           config_html = config_path.read_text()
 
           mount_match = re.search(
-              r'<body\b[^>]*>.*?<div\b(?=[^>]*\bid=["\']([^"\']+)["\'])[^>]*>',
+              r'<body\b[^>]*>.*?<div\b(?=[^>]*\sid=["\'](segment-editor-root)["\'])[^>]*>',
               dist_html,
               re.IGNORECASE | re.DOTALL,
           )
